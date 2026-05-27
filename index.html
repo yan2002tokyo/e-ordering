@@ -1,0 +1,2033 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>e-Ordering | タイヤ受注システム</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&family=Oswald:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  
+  :root {
+    --primary: #1e4a8a;
+    --primary-dark: #14315c;
+    --accent: #fdb913;
+    --dark: #1a1a1a;
+    --gray-900: #2c2c2c;
+    --gray-700: #525252;
+    --gray-500: #888888;
+    --gray-300: #d4d4d4;
+    --gray-100: #f5f5f5;
+    --gray-50: #fafafa;
+    --white: #ffffff;
+    --success: #2d7a3e;
+    --warning: #d97706;
+    --danger: #dc2626;
+    --info: #1e6091;
+  }
+  
+  body {
+    font-family: 'Noto Sans JP', sans-serif;
+    background: var(--gray-50);
+    color: var(--gray-900);
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  
+  /* ========= LOGIN PAGE ========= */
+  .login-page {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-image: 
+      linear-gradient(135deg, rgba(20,49,92,0.85) 0%, rgba(30,74,138,0.75) 100%),
+      radial-gradient(ellipse at top, #87ceeb 0%, #f4e4bc 50%, #d2b48c 100%);
+    position: relative;
+    overflow: hidden;
+  }
+  
+  /* Decorative tire treads in background */
+  .login-page::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: 
+      repeating-linear-gradient(45deg, transparent 0, transparent 60px, rgba(255,255,255,0.03) 60px, rgba(255,255,255,0.03) 62px);
+  }
+  
+  .login-card {
+    background: white;
+    border-radius: 14px;
+    padding: 48px;
+    width: 440px;
+    box-shadow: 0 25px 60px rgba(0,0,0,0.4);
+    position: relative;
+    z-index: 1;
+  }
+  
+  .login-brand {
+    text-align: center;
+    margin-bottom: 36px;
+  }
+  
+  .login-brand .logo {
+    font-family: 'Oswald', sans-serif;
+    font-size: 38px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    color: var(--primary);
+    margin-bottom: 8px;
+  }
+  
+  .login-brand .subtitle {
+    color: var(--gray-500);
+    font-size: 12px;
+    letter-spacing: 5px;
+  }
+  
+  .form-group { margin-bottom: 20px; }
+  
+  .form-group label {
+    display: block;
+    font-size: 12px;
+    font-weight: 500;
+    margin-bottom: 6px;
+    color: var(--gray-700);
+    letter-spacing: 0.5px;
+  }
+  
+  .form-group .label-num {
+    display: inline-block;
+    background: var(--primary);
+    color: white;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    text-align: center;
+    line-height: 18px;
+    font-size: 11px;
+    margin-right: 6px;
+  }
+  
+  .form-input, .form-select {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1.5px solid var(--gray-300);
+    border-radius: 6px;
+    font-size: 14px;
+    font-family: inherit;
+    transition: all 0.2s;
+    background: white;
+  }
+  
+  .form-input:focus, .form-select:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(30,74,138,0.1);
+  }
+  
+  .btn {
+    padding: 12px 24px;
+    border: none;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  
+  .btn-primary {
+    background: var(--primary);
+    color: white;
+    width: 100%;
+  }
+  
+  .btn-primary:hover { background: var(--primary-dark); }
+  
+  .btn-accent {
+    background: var(--accent);
+    color: var(--dark);
+  }
+  
+  .btn-accent:hover { background: #e0a40e; }
+  
+  .btn-secondary {
+    background: white;
+    color: var(--gray-900);
+    border: 1.5px solid var(--gray-300);
+  }
+  
+  .btn-secondary:hover { border-color: var(--gray-700); }
+  
+  .btn-sm { padding: 6px 12px; font-size: 12px; }
+  
+  .forgot-link {
+    text-align: center;
+    margin-top: 20px;
+    font-size: 12px;
+    color: var(--gray-500);
+  }
+  
+  .forgot-link a {
+    color: var(--primary);
+    text-decoration: none;
+    cursor: pointer;
+  }
+  
+  .forgot-link a:hover { text-decoration: underline; }
+  
+  /* ========= MAIN APP ========= */
+  .app { display: none; min-height: 100vh; }
+  
+  .header {
+    background: white;
+    border-bottom: 3px solid var(--primary);
+    padding: 0 32px;
+    height: 70px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+  
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 32px;
+  }
+  
+  .header .logo {
+    font-family: 'Oswald', sans-serif;
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--primary);
+    letter-spacing: 2px;
+  }
+  
+  .nav-menu {
+    display: flex;
+    gap: 4px;
+  }
+  
+  .nav-item {
+    color: var(--gray-700);
+    background: none;
+    border: none;
+    padding: 10px 16px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    border-radius: 6px;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  
+  .nav-item:hover { background: var(--gray-100); color: var(--primary); }
+  .nav-item.active { background: var(--primary); color: white; }
+  
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  
+  .cart-badge {
+    position: relative;
+    background: var(--accent);
+    border: none;
+    color: var(--dark);
+    padding: 10px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.2s;
+  }
+  
+  .cart-badge:hover { background: #e0a40e; transform: translateY(-1px); }
+  
+  .cart-count {
+    background: var(--primary);
+    color: white;
+    border-radius: 10px;
+    padding: 1px 7px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  
+  .user-menu {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--gray-700);
+    font-size: 13px;
+  }
+  
+  .user-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+    border: 2px solid var(--accent);
+  }
+  
+  .lang-select {
+    background: var(--gray-100);
+    border: 1px solid var(--gray-300);
+    color: var(--gray-700);
+    padding: 6px 10px;
+    border-radius: 4px;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  
+  /* ========= CONTAINER ========= */
+  .container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 24px 32px;
+  }
+  
+  .page-title {
+    font-size: 26px;
+    font-weight: 700;
+    margin-bottom: 4px;
+    color: var(--dark);
+  }
+  
+  .page-subtitle {
+    color: var(--gray-500);
+    font-size: 13px;
+    margin-bottom: 24px;
+  }
+  
+  /* ========= NOTICE ========= */
+  .notice-bar {
+    background: linear-gradient(90deg, #fef3c7, #fde68a);
+    border-left: 4px solid var(--warning);
+    padding: 12px 16px;
+    border-radius: 4px;
+    margin-bottom: 24px;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  
+  /* ========= SEARCH ========= */
+  .search-bar {
+    background: white;
+    border-radius: 10px;
+    padding: 20px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    border: 1px solid var(--gray-300);
+    margin-bottom: 20px;
+  }
+  
+  .search-input-wrap {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  
+  .search-input {
+    flex: 1;
+    padding: 12px 16px;
+    border: 1.5px solid var(--gray-300);
+    border-radius: 6px;
+    font-size: 14px;
+    font-family: inherit;
+  }
+  
+  .search-input:focus { outline: none; border-color: var(--primary); }
+  
+  .category-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid var(--gray-300);
+    padding-bottom: 16px;
+    flex-wrap: wrap;
+  }
+  
+  .cat-tab {
+    padding: 8px 20px;
+    background: var(--gray-100);
+    border: 1.5px solid transparent;
+    border-radius: 20px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+    font-family: inherit;
+    transition: all 0.2s;
+  }
+  
+  .cat-tab:hover { background: var(--gray-300); }
+  
+  .cat-tab.active {
+    background: var(--primary);
+    color: white;
+    border-color: var(--primary);
+  }
+  
+  .filter-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  
+  .filter-group label {
+    display: block;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--gray-700);
+    margin-bottom: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  
+  .filter-group select {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid var(--gray-300);
+    border-radius: 4px;
+    font-size: 13px;
+    font-family: inherit;
+    background: white;
+  }
+  
+  /* ========= PRODUCT LIST ========= */
+  .results-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+    padding: 0 4px;
+  }
+  
+  .product-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+  }
+  
+  .product-card {
+    background: white;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    border: 1px solid var(--gray-300);
+    transition: all 0.2s;
+    display: flex;
+    flex-direction: column;
+  }
+  
+  .product-card:hover {
+    box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+    transform: translateY(-2px);
+  }
+  
+  .product-image {
+    height: 200px;
+    background: linear-gradient(135deg, #f8f8f8 0%, #e8e8e8 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+  
+  .product-image svg { width: 170px; height: 170px; filter: drop-shadow(0 6px 12px rgba(0,0,0,0.3)); }
+  
+  .product-badge {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: var(--accent);
+    color: var(--dark);
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+  }
+  
+  .product-info { padding: 14px; }
+  
+  .product-brand {
+    font-size: 11px;
+    color: var(--primary);
+    font-weight: 700;
+    letter-spacing: 1px;
+    margin-bottom: 4px;
+  }
+  
+  .product-name {
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 4px;
+    color: var(--dark);
+  }
+  
+  .product-size {
+    font-family: 'Oswald', sans-serif;
+    font-size: 15px;
+    color: var(--gray-700);
+    margin-bottom: 10px;
+    letter-spacing: 1px;
+  }
+  
+  .product-meta {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  
+  .meta-tag {
+    background: var(--gray-100);
+    color: var(--gray-700);
+    padding: 2px 8px;
+    border-radius: 3px;
+    font-size: 11px;
+  }
+  
+  .stock-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 10px;
+    border-top: 1px solid var(--gray-100);
+    margin-bottom: 12px;
+  }
+  
+  .stock-status {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 500;
+  }
+  
+  .stock-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+  }
+  
+  .stock-high { color: var(--success); }
+  .stock-high .stock-dot { background: var(--success); }
+  
+  .stock-mid { color: var(--warning); }
+  .stock-mid .stock-dot { background: var(--warning); }
+  
+  .stock-none { color: var(--gray-500); }
+  .stock-none .stock-dot { background: var(--gray-500); }
+  
+  .arrival-info {
+    background: var(--info);
+    color: white;
+    border: none;
+    padding: 2px 8px;
+    border-radius: 3px;
+    font-size: 10px;
+    cursor: pointer;
+    font-family: inherit;
+    font-weight: 700;
+  }
+  
+  .product-actions {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  
+  .qty-input {
+    width: 60px;
+    padding: 8px;
+    border: 1px solid var(--gray-300);
+    border-radius: 4px;
+    text-align: center;
+    font-family: inherit;
+    font-size: 13px;
+  }
+  
+  .btn-add-cart {
+    flex: 1;
+    background: var(--primary);
+    color: white;
+    border: none;
+    padding: 8px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 500;
+    font-family: inherit;
+    transition: all 0.2s;
+  }
+  
+  .btn-add-cart:hover:not(:disabled) { background: var(--primary-dark); }
+  .btn-add-cart:disabled { background: var(--gray-300); cursor: not-allowed; }
+  
+  /* ========= CART PAGE ========= */
+  .cart-layout {
+    display: grid;
+    grid-template-columns: 1fr 360px;
+    gap: 20px;
+  }
+  
+  .cart-table {
+    background: white;
+    border-radius: 10px;
+    border: 1px solid var(--gray-300);
+    overflow: hidden;
+  }
+  
+  .cart-header {
+    background: var(--gray-100);
+    padding: 12px 16px;
+    display: grid;
+    grid-template-columns: 30px 60px 1fr 100px 80px 80px 40px;
+    gap: 12px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--gray-700);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-bottom: 1px solid var(--gray-300);
+  }
+  
+  .cart-item {
+    padding: 16px;
+    display: grid;
+    grid-template-columns: 30px 60px 1fr 100px 80px 80px 40px;
+    gap: 12px;
+    align-items: center;
+    border-bottom: 1px solid var(--gray-100);
+  }
+  
+  .cart-item:last-child { border-bottom: none; }
+  
+  .cart-item-img {
+    width: 56px;
+    height: 56px;
+    background: var(--gray-100);
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  
+  .cart-item-img svg { width: 48px; height: 48px; }
+  
+  .cart-item-details .name {
+    font-weight: 700;
+    font-size: 13px;
+    margin-bottom: 2px;
+  }
+  
+  .cart-item-details .size {
+    font-size: 12px;
+    color: var(--gray-500);
+    font-family: 'Oswald', sans-serif;
+    letter-spacing: 0.5px;
+  }
+  
+  .cart-summary {
+    background: white;
+    border-radius: 10px;
+    border: 1px solid var(--gray-300);
+    padding: 20px;
+    height: fit-content;
+    position: sticky;
+    top: 88px;
+  }
+  
+  .summary-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+    font-size: 13px;
+  }
+  
+  .summary-row.total {
+    border-top: 2px solid var(--dark);
+    margin-top: 8px;
+    padding-top: 12px;
+    font-weight: 700;
+    font-size: 16px;
+  }
+  
+  /* ========= WAREHOUSE ========= */
+  .warehouse-section {
+    background: white;
+    border-radius: 10px;
+    border: 1px solid var(--gray-300);
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+  
+  .warehouse-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-top: 12px;
+  }
+  
+  .warehouse-card {
+    border: 1.5px solid var(--gray-300);
+    border-radius: 8px;
+    padding: 12px;
+    transition: all 0.2s;
+  }
+  
+  .warehouse-card.selected { border-color: var(--primary); background: rgba(30,74,138,0.04); }
+  .warehouse-card.no-stock { opacity: 0.5; background: var(--gray-50); }
+  
+  .warehouse-name {
+    font-weight: 700;
+    font-size: 13px;
+    margin-bottom: 4px;
+  }
+  
+  .warehouse-stock {
+    font-size: 11px;
+    color: var(--gray-500);
+    margin-bottom: 8px;
+  }
+  
+  .warehouse-qty {
+    width: 100%;
+    padding: 6px;
+    border: 1px solid var(--gray-300);
+    border-radius: 4px;
+    text-align: center;
+    font-family: inherit;
+  }
+  
+  /* ========= ORDER FORM ========= */
+  .order-form {
+    background: white;
+    border-radius: 10px;
+    border: 1px solid var(--gray-300);
+    padding: 24px;
+  }
+  
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+  
+  .timer-bar {
+    background: linear-gradient(135deg, #fef3c7, #fde68a);
+    border: 1px solid var(--warning);
+    padding: 14px 18px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13px;
+  }
+  
+  .timer-display {
+    font-family: 'Oswald', sans-serif;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--primary);
+    letter-spacing: 2px;
+  }
+  
+  .checkbox-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 12px;
+    background: var(--gray-100);
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  
+  .checkbox-row input[type=checkbox] { margin-top: 4px; }
+  
+  /* ========= MY PAGE ========= */
+  .mypage-tabs {
+    display: flex;
+    gap: 4px;
+    background: white;
+    padding: 6px;
+    border-radius: 8px;
+    border: 1px solid var(--gray-300);
+    margin-bottom: 16px;
+    overflow-x: auto;
+  }
+  
+  .mypage-tab {
+    flex: 1;
+    min-width: 120px;
+    padding: 10px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    border-radius: 5px;
+    color: var(--gray-700);
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  
+  .mypage-tab:hover { background: var(--gray-100); }
+  .mypage-tab.active { background: var(--primary); color: white; }
+  
+  .order-list-item {
+    background: white;
+    border: 1px solid var(--gray-300);
+    border-radius: 8px;
+    padding: 16px;
+    margin-bottom: 10px;
+    display: grid;
+    grid-template-columns: 110px 1fr auto;
+    gap: 16px;
+    align-items: center;
+    transition: all 0.2s;
+    cursor: pointer;
+  }
+  
+  .order-list-item:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.06); border-color: var(--gray-500); }
+  
+  .order-num {
+    font-family: 'Oswald', sans-serif;
+    font-size: 14px;
+    letter-spacing: 1px;
+    color: var(--gray-700);
+  }
+  
+  .order-date { font-size: 11px; color: var(--gray-500); margin-top: 2px; }
+  
+  .order-product-name { font-weight: 700; font-size: 13px; margin-bottom: 2px; }
+  .order-product-meta { font-size: 12px; color: var(--gray-500); }
+  
+  .status-pill {
+    padding: 4px 12px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+  }
+  
+  .status-draft { background: #fef3c7; color: #92400e; }
+  .status-complete { background: #d1fae5; color: #065f46; }
+  .status-shipped { background: #dbeafe; color: #1e40af; }
+  .status-cancel { background: #fee2e2; color: #991b1b; }
+  
+  /* ========= MODAL ========= */
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.6);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+    animation: fadeIn 0.2s;
+  }
+  
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  
+  .modal-backdrop.show { display: flex; }
+  
+  .modal {
+    background: white;
+    border-radius: 12px;
+    padding: 36px;
+    max-width: 480px;
+    width: 90%;
+    text-align: center;
+    animation: slideUp 0.3s;
+  }
+  
+  @keyframes slideUp {
+    from { transform: translateY(20px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+  
+  .modal-icon {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    background: #d1fae5;
+    color: var(--success);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 16px;
+    font-size: 36px;
+    font-weight: 700;
+  }
+  
+  .modal-title { font-size: 22px; font-weight: 700; margin-bottom: 8px; }
+  .modal-msg { color: var(--gray-700); margin-bottom: 20px; line-height: 1.8; }
+  
+  /* ========= TOAST ========= */
+  .toast {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    background: var(--success);
+    color: white;
+    padding: 14px 24px;
+    border-radius: 8px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+    z-index: 999;
+    font-size: 13px;
+    font-weight: 500;
+    transform: translateY(100px);
+    opacity: 0;
+    transition: all 0.3s;
+  }
+  
+  .toast.show {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  
+  /* ========= UTIL ========= */
+  .hidden { display: none !important; }
+  .text-primary { color: var(--primary); }
+  .mb-3 { margin-bottom: 16px; }
+  
+  .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--gray-500);
+  }
+  
+  .empty-state svg { opacity: 0.3; margin-bottom: 16px; }
+  
+  .breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--gray-500);
+    margin-bottom: 16px;
+  }
+  
+  .breadcrumb a { color: var(--primary); text-decoration: none; cursor: pointer; }
+  .breadcrumb-active { color: var(--gray-900); font-weight: 500; }
+  
+  /* Order details panel */
+  .order-summary-card {
+    background: var(--gray-50);
+    border: 1px solid var(--gray-300);
+    border-radius: 8px;
+    padding: 16px;
+    margin-top: 16px;
+  }
+</style>
+</head>
+<body>
+
+<!-- LOGIN PAGE -->
+<div class="login-page" id="loginPage">
+  <div class="login-card">
+    <div class="login-brand">
+      <div class="logo">e-ORDER</div>
+      <div class="subtitle">TIRE ORDERING SYSTEM</div>
+    </div>
+    
+    <div class="form-group">
+      <label>ユーザーID</label>
+      <input type="text" class="form-input" id="loginUser" placeholder="ご登録済みのメールアドレス" value="demo@example.com">
+    </div>
+    
+    <div class="form-group">
+      <label>パスワード</label>
+      <input type="password" class="form-input" id="loginPass" placeholder="設定されたパスワード" value="password">
+    </div>
+    
+    <button class="btn btn-primary" id="loginBtn">
+      ログイン
+    </button>
+    
+    <div class="forgot-link">
+      パスワードを忘れた場合 <a id="resetLink">ここからリセット</a>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div class="app" id="app">
+  <header class="header">
+    <div class="header-left">
+      <div class="logo">e-ORDER</div>
+      <nav class="nav-menu">
+        <button class="nav-item active" data-nav="search">🏠 ホーム</button>
+        <button class="nav-item" data-nav="mypage">👤 マイページ</button>
+        <button class="nav-item" data-nav="message">✉️ メッセージ</button>
+      </nav>
+    </div>
+    <div class="header-right">
+      <select class="lang-select">
+        <option>JA</option>
+        <option>EN</option>
+        <option>CN</option>
+      </select>
+      <button class="cart-badge" data-nav="cart">
+        🛒 カート <span class="cart-count" id="cartCount">0</span>
+      </button>
+      <div class="user-avatar" data-nav="mypage">D</div>
+    </div>
+  </header>
+  
+  <!-- SEARCH PAGE -->
+  <div class="container" id="page-search">
+    <h1 class="page-title">商品検索</h1>
+    <p class="page-subtitle">パターン名、商品コード、サイズなどで検索できます</p>
+    
+    <div class="notice-bar">
+      📢 <strong>お知らせ:</strong> 年末年始の出荷スケジュールについて、特設ページをご確認ください
+    </div>
+    
+    <div class="search-bar">
+      <div class="search-input-wrap">
+        <input type="text" class="search-input" id="searchKeyword" placeholder="パターン名、商品コード、サイズで検索...">
+        <button class="btn btn-secondary" id="searchBtn">🔍 検索</button>
+      </div>
+      
+      <div class="category-tabs">
+        <button class="cat-tab active" data-cat="ALL">すべて</button>
+        <button class="cat-tab" data-cat="PCLT">PCLT (乗用車・小型トラック)</button>
+        <button class="cat-tab" data-cat="TB">TB (大型トラック・バス)</button>
+        <button class="cat-tab" data-cat="2W">2W (二輪)</button>
+        <button class="cat-tab" data-cat="AG">AG (農業機械)</button>
+      </div>
+      
+      <div class="filter-grid">
+        <div class="filter-group">
+          <label>ブランド</label>
+          <select id="filterBrand">
+            <option value="">すべて</option>
+            <option>BRIDGESTONE</option>
+            <option>YOKOHAMA</option>
+            <option>DUNLOP</option>
+            <option>TOYO</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label>シーズン</label>
+          <select id="filterSeason">
+            <option value="">すべて</option>
+            <option>サマー</option>
+            <option>ウィンター</option>
+            <option>オールシーズン</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label>リム径</label>
+          <select id="filterRim">
+            <option value="">すべて</option>
+            <option>15</option>
+            <option>16</option>
+            <option>17</option>
+            <option>18</option>
+            <option>19</option>
+            <option>20</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label>タイヤ幅</label>
+          <select id="filterWidth">
+            <option value="">すべて</option>
+            <option>195</option>
+            <option>205</option>
+            <option>215</option>
+            <option>225</option>
+            <option>235</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    
+    <div class="results-info">
+      <div><strong id="resultCount">0</strong> 件の商品</div>
+      <select style="padding:6px;border-radius:4px;border:1px solid var(--gray-300);font-family:inherit;font-size:12px">
+        <option>並べ替え: おすすめ順</option>
+        <option>価格が安い順</option>
+        <option>在庫数が多い順</option>
+      </select>
+    </div>
+    
+    <div class="product-grid" id="productGrid"></div>
+  </div>
+  
+  <!-- CART PAGE -->
+  <div class="container hidden" id="page-cart">
+    <div class="breadcrumb">
+      <a data-nav="search">商品検索</a> › 
+      <span class="breadcrumb-active">ショッピングカート</span>
+    </div>
+    <h1 class="page-title">ショッピングカート</h1>
+    <p class="page-subtitle">注文する商品を選択してください</p>
+    
+    <div class="cart-layout" id="cartLayout">
+      <div>
+        <div class="cart-table">
+          <div class="cart-header">
+            <div><input type="checkbox" id="selectAll"></div>
+            <div></div>
+            <div>商品</div>
+            <div>商品コード</div>
+            <div>単価</div>
+            <div>数量</div>
+            <div></div>
+          </div>
+          <div id="cartItems"></div>
+        </div>
+      </div>
+      
+      <div class="cart-summary">
+        <h3 style="margin-bottom:14px;font-size:15px">注文サマリー</h3>
+        <div class="summary-row">
+          <span>選択商品数</span>
+          <span id="sumSelected">0 点</span>
+        </div>
+        <div class="summary-row">
+          <span>合計本数</span>
+          <span id="sumQty">0 本</span>
+        </div>
+        <div class="summary-row total">
+          <span>合計金額</span>
+          <span id="sumTotal">¥ 0</span>
+        </div>
+        <button class="btn btn-primary" style="margin-top:16px" id="proceedConfirmBtn">
+          注文にすすむ →
+        </button>
+        <button class="btn btn-secondary" style="margin-top:8px;width:100%" data-nav="search">
+          ← 買い物を続ける
+        </button>
+      </div>
+    </div>
+    
+    <div class="empty-state hidden" id="cartEmpty">
+      <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M3 3h2l2.4 12.2a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/>
+        <circle cx="9" cy="21" r="1"/>
+        <circle cx="20" cy="21" r="1"/>
+      </svg>
+      <h3>カートは空です</h3>
+      <p>商品を検索して、カートに追加してください</p>
+      <button class="btn btn-primary" style="margin-top:16px;width:auto;padding:10px 30px" data-nav="search">商品検索へ</button>
+    </div>
+  </div>
+  
+  <!-- CONFIRM PAGE -->
+  <div class="container hidden" id="page-confirm">
+    <div class="breadcrumb">
+      <a data-nav="search">商品検索</a> › 
+      <a data-nav="cart">カート</a> › 
+      <span class="breadcrumb-active">ご注文内容の確認</span>
+    </div>
+    <h1 class="page-title">注文入力 – ご注文内容の確認</h1>
+    <p class="page-subtitle">出荷倉庫を選択し、内容をご確認ください</p>
+    
+    <div id="confirmContent"></div>
+    
+    <div style="display:flex;gap:10px;margin-top:20px;justify-content:flex-end">
+      <button class="btn btn-secondary" data-nav="cart">← 戻る</button>
+      <button class="btn btn-primary" style="width:auto;padding:12px 32px" id="proceedFinalBtn">確定して次へ →</button>
+    </div>
+  </div>
+  
+  <!-- FINAL ORDER PAGE -->
+  <div class="container hidden" id="page-final">
+    <div class="breadcrumb">
+      <a data-nav="cart">カート</a> › 
+      <a data-nav="confirm">確認</a> › 
+      <span class="breadcrumb-active">注文の確定</span>
+    </div>
+    <h1 class="page-title">注文入力 – ご注文の確定</h1>
+    <p class="page-subtitle">配送方法と希望日を選択してください</p>
+    
+    <div class="timer-bar">
+      <div>⏰ <strong>30分以内</strong>にご確定ください。時間が経過すると自動的にキャンセルとなります</div>
+      <div class="timer-display" id="timer">30:00</div>
+    </div>
+    
+    <div class="order-form">
+      <div class="form-row">
+        <div>
+          <label style="font-size:12px;font-weight:500;display:block;margin-bottom:6px">① 配送方法</label>
+          <select class="form-select" id="shipMethod">
+            <option>通常配送</option>
+            <option>翌日配送</option>
+            <option>来店受取</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size:12px;font-weight:500;display:block;margin-bottom:6px">② 出荷希望日</label>
+          <input type="date" class="form-input" id="shipDate">
+        </div>
+      </div>
+      
+      <label class="checkbox-row mb-3">
+        <input type="checkbox" id="sameDayShip" checked> 
+        <div>
+          <strong>③ 同日出荷</strong>
+          <div style="font-size:11px;color:var(--gray-500);margin-top:2px">複数商品の発注時、全ての商品が揃った時点で出荷します。チェックを外すと在庫がある商品から先に出荷されます</div>
+        </div>
+      </label>
+      
+      <div class="form-row">
+        <div>
+          <label style="font-size:12px;font-weight:500;display:block;margin-bottom:6px">④ 備考</label>
+          <textarea class="form-input" rows="2" placeholder="必要に応じて入力" id="remarks"></textarea>
+        </div>
+        <div>
+          <label style="font-size:12px;font-weight:500;display:block;margin-bottom:6px">⑤ 注文コメント (注番等)</label>
+          <textarea class="form-input" rows="2" placeholder="例: PO-2026-0123" id="orderComment"></textarea>
+        </div>
+      </div>
+      
+      <div>
+        <label style="font-size:12px;font-weight:500;display:block;margin-bottom:6px">⑥ 摘要欄</label>
+        <textarea class="form-input" rows="2" placeholder="必要に応じて入力" id="description"></textarea>
+      </div>
+      
+      <div class="order-summary-card">
+        <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px;color:var(--gray-700)">ご注文サマリー</div>
+        <div id="finalSummary"></div>
+      </div>
+      
+      <div style="display:flex;gap:10px;margin-top:24px;justify-content:flex-end">
+        <button class="btn btn-secondary" data-nav="confirm">← 戻る</button>
+        <button class="btn btn-accent" style="width:auto;padding:12px 40px;font-weight:700" id="confirmOrderBtn">
+          ⑦ 注文を確定する
+        </button>
+      </div>
+    </div>
+  </div>
+  
+  <!-- MY PAGE -->
+  <div class="container hidden" id="page-mypage">
+    <h1 class="page-title">マイページ</h1>
+    <p class="page-subtitle">デモ商事株式会社 様 - 注文や返品の情報を確認できます</p>
+    
+    <div class="mypage-tabs">
+      <button class="mypage-tab active" data-tab="draft">注文作成中</button>
+      <button class="mypage-tab" data-tab="complete">受付完了</button>
+      <button class="mypage-tab" data-tab="shipped">出荷完了</button>
+      <button class="mypage-tab" data-tab="cancel">キャンセル履歴</button>
+      <button class="mypage-tab" data-tab="return">返品履歴</button>
+    </div>
+    
+    <div id="myOrderList"></div>
+  </div>
+  
+  <!-- MESSAGE PAGE -->
+  <div class="container hidden" id="page-message">
+    <h1 class="page-title">メッセージセンター</h1>
+    <p class="page-subtitle">お知らせや通知</p>
+    
+    <div class="order-list-item">
+      <div>
+        <div class="order-num">2026-05-25</div>
+      </div>
+      <div>
+        <div class="order-product-name">📢 出荷予定の更新</div>
+        <div class="order-product-meta">ご注文番号 ORD-2026-008 の出荷予定日が更新されました</div>
+      </div>
+      <div></div>
+    </div>
+    
+    <div class="order-list-item">
+      <div>
+        <div class="order-num">2026-05-20</div>
+      </div>
+      <div>
+        <div class="order-product-name">🎁 キャンペーンのご案内</div>
+        <div class="order-product-meta">夏タイヤ早期注文キャンペーンを開始しました</div>
+      </div>
+      <div></div>
+    </div>
+  </div>
+</div>
+
+<!-- COMPLETION MODAL -->
+<div class="modal-backdrop" id="completeModal">
+  <div class="modal">
+    <div class="modal-icon">✓</div>
+    <div class="modal-title">注文を受け付けました</div>
+    <div class="modal-msg">
+      ご注文番号<br>
+      <strong id="newOrderId" style="font-size:18px;font-family:'Oswald',sans-serif;letter-spacing:1px"></strong><br><br>
+      マイページから状況をご確認いただけます
+    </div>
+    <button class="btn btn-primary" style="width:auto;padding:10px 30px" id="modalCloseBtn">マイページへ</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">✓ カートに追加しました</div>
+
+<script>
+'use strict';
+
+// ============================
+// DATA
+// ============================
+const PRODUCTS = [
+  {id:'BS001',brand:'BRIDGESTONE',name:'POTENZA Sport',cat:'PCLT',size:'225/45R17',width:'225',rim:'17',season:'サマー',stock:'high',price:18500,badge:'NEW',color:'#1a1a1a'},
+  {id:'BS002',brand:'BRIDGESTONE',name:'BLIZZAK VRX3',cat:'PCLT',size:'205/55R16',width:'205',rim:'16',season:'ウィンター',stock:'mid',price:16800,color:'#222'},
+  {id:'BS003',brand:'BRIDGESTONE',name:'ECOPIA EP150',cat:'PCLT',size:'195/65R15',width:'195',rim:'15',season:'サマー',stock:'high',price:12800,color:'#1a1a1a'},
+  {id:'YH001',brand:'YOKOHAMA',name:'ADVAN Sport V107',cat:'PCLT',size:'235/40R18',width:'235',rim:'18',season:'サマー',stock:'mid',price:22500,badge:'人気',color:'#0d0d0d'},
+  {id:'YH002',brand:'YOKOHAMA',name:'iceGUARD 7',cat:'PCLT',size:'215/45R17',width:'215',rim:'17',season:'ウィンター',stock:'high',price:17800,color:'#222'},
+  {id:'YH003',brand:'YOKOHAMA',name:'BluEarth-GT AE51',cat:'PCLT',size:'225/50R18',width:'225',rim:'18',season:'オールシーズン',stock:'mid',price:19500,color:'#1a1a1a'},
+  {id:'DL001',brand:'DUNLOP',name:'SP SPORT MAXX 060+',cat:'PCLT',size:'245/40R19',width:'245',rim:'19',season:'サマー',stock:'none',price:24800,color:'#0d0d0d'},
+  {id:'DL002',brand:'DUNLOP',name:'WINTER MAXX 03',cat:'PCLT',size:'205/60R16',width:'205',rim:'16',season:'ウィンター',stock:'high',price:15600,color:'#222'},
+  {id:'TY001',brand:'TOYO',name:'PROXES Sport 2',cat:'PCLT',size:'235/45R18',width:'235',rim:'18',season:'サマー',stock:'high',price:21800,badge:'おすすめ',color:'#1a1a1a'},
+  {id:'TY002',brand:'TOYO',name:'OBSERVE GIZ2',cat:'PCLT',size:'215/55R17',width:'215',rim:'17',season:'ウィンター',stock:'mid',price:18500,color:'#222'},
+  {id:'TB001',brand:'BRIDGESTONE',name:'V-STEEL MIX M716',cat:'TB',size:'11R22.5',width:'',rim:'22.5',season:'オールシーズン',stock:'mid',price:48500,color:'#0d0d0d'},
+  {id:'TB002',brand:'YOKOHAMA',name:'905W',cat:'TB',size:'295/80R22.5',width:'295',rim:'22.5',season:'オールシーズン',stock:'high',price:52800,color:'#1a1a1a'},
+];
+
+const WAREHOUSES = ['東京本社', '大阪倉庫', '名古屋倉庫', '福岡倉庫', '仙台倉庫', '札幌倉庫'];
+
+let state = {
+  currentCategory: 'ALL',
+  currentMyTab: 'draft',
+  cart: [],
+  myOrders: [
+    {id:'ORD-2026-008',date:'2026-05-25',status:'shipped',items:[{name:'POTENZA Sport',brand:'BRIDGESTONE',size:'225/45R17',qty:4,price:18500}]},
+    {id:'ORD-2026-007',date:'2026-05-23',status:'complete',items:[{name:'BLIZZAK VRX3',brand:'BRIDGESTONE',size:'205/55R16',qty:4,price:16800}]},
+    {id:'ORD-2026-006',date:'2026-05-20',status:'cancel',items:[{name:'ECOPIA EP150',brand:'BRIDGESTONE',size:'195/65R15',qty:2,price:12800}]},
+  ],
+  timerInterval: null
+};
+
+// ============================
+// TIRE SVG (high quality)
+// ============================
+function tireSvg(opts = {}) {
+  const size = opts.size || 200;
+  const baseColor = opts.color || '#1a1a1a';
+  const view = opts.view || 'side'; // 'side' or 'front'
+  
+  if (view === 'front') {
+    // Front view (looking at tread)
+    return `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}">
+      <defs>
+        <radialGradient id="tg1" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#3a3a3a"/>
+          <stop offset="60%" stop-color="${baseColor}"/>
+          <stop offset="100%" stop-color="#000"/>
+        </radialGradient>
+        <radialGradient id="tg2" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#888"/>
+          <stop offset="100%" stop-color="#333"/>
+        </radialGradient>
+      </defs>
+      <!-- Outer tire -->
+      <circle cx="100" cy="100" r="92" fill="url(#tg1)"/>
+      <!-- Tread pattern -->
+      ${Array.from({length:24}).map((_,i) => {
+        const a = (i * 15) * Math.PI / 180;
+        const x1 = 100 + Math.cos(a) * 60;
+        const y1 = 100 + Math.sin(a) * 60;
+        const x2 = 100 + Math.cos(a) * 90;
+        const y2 = 100 + Math.sin(a) * 90;
+        return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#000" stroke-width="4" opacity="0.6"/>`;
+      }).join('')}
+      <!-- Inner circle (tread groove) -->
+      <circle cx="100" cy="100" r="68" fill="none" stroke="#000" stroke-width="2" opacity="0.5"/>
+      <circle cx="100" cy="100" r="78" fill="none" stroke="#000" stroke-width="2" opacity="0.5"/>
+      <!-- Wheel rim -->
+      <circle cx="100" cy="100" r="55" fill="url(#tg2)"/>
+      <circle cx="100" cy="100" r="50" fill="#2a2a2a"/>
+      <!-- Spokes -->
+      ${[0,72,144,216,288].map(deg => {
+        return `<g transform="translate(100,100) rotate(${deg})">
+          <path d="M 0,-8 L 0,-45 L 4,-48 L -4,-48 Z" fill="#888"/>
+          <circle cx="0" cy="-47" r="3" fill="#444"/>
+        </g>`;
+      }).join('')}
+      <!-- Center cap -->
+      <circle cx="100" cy="100" r="14" fill="#1a1a1a" stroke="#666" stroke-width="2"/>
+      <circle cx="100" cy="100" r="6" fill="#444"/>
+      <!-- Highlight -->
+      <ellipse cx="80" cy="75" rx="15" ry="8" fill="white" opacity="0.15"/>
+    </svg>`;
+  }
+  
+  // Side view (more realistic 3D-ish perspective)
+  return `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}">
+    <defs>
+      <radialGradient id="rim1" cx="50%" cy="40%" r="60%">
+        <stop offset="0%" stop-color="#bbb"/>
+        <stop offset="60%" stop-color="#666"/>
+        <stop offset="100%" stop-color="#222"/>
+      </radialGradient>
+      <linearGradient id="rubber1" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#2a2a2a"/>
+        <stop offset="50%" stop-color="${baseColor}"/>
+        <stop offset="100%" stop-color="#000"/>
+      </linearGradient>
+      <radialGradient id="tireGloss" cx="30%" cy="30%" r="50%">
+        <stop offset="0%" stop-color="white" stop-opacity="0.25"/>
+        <stop offset="100%" stop-color="white" stop-opacity="0"/>
+      </radialGradient>
+    </defs>
+    
+    <!-- Tire outer -->
+    <circle cx="100" cy="100" r="92" fill="url(#rubber1)" stroke="#000" stroke-width="1"/>
+    
+    <!-- Sidewall texture (concentric rings) -->
+    <circle cx="100" cy="100" r="86" fill="none" stroke="#0a0a0a" stroke-width="1" opacity="0.6"/>
+    <circle cx="100" cy="100" r="80" fill="none" stroke="#0a0a0a" stroke-width="0.5" opacity="0.5"/>
+    <circle cx="100" cy="100" r="74" fill="none" stroke="#0a0a0a" stroke-width="0.5" opacity="0.4"/>
+    
+    <!-- Sidewall text (decorative) -->
+    <g opacity="0.4">
+      <path id="textPath1" d="M 100,30 A 70,70 0 0 1 170,100" fill="none"/>
+      <text font-family="Arial" font-size="6" fill="#888" letter-spacing="2">
+        <textPath href="#textPath1">RADIAL TUBELESS</textPath>
+      </text>
+    </g>
+    
+    <!-- Inner tire ring -->
+    <circle cx="100" cy="100" r="60" fill="#1a1a1a" stroke="#000" stroke-width="1"/>
+    
+    <!-- Wheel rim -->
+    <circle cx="100" cy="100" r="55" fill="url(#rim1)"/>
+    
+    <!-- Spokes (5-spoke alloy) -->
+    ${[0,72,144,216,288].map(deg => {
+      return `<g transform="translate(100,100) rotate(${deg})">
+        <path d="M 0,-10 L -5,-50 L 0,-52 L 5,-50 Z" fill="#888" stroke="#444" stroke-width="0.5"/>
+        <path d="M 0,-10 L 5,-50 L 0,-52" fill="#aaa"/>
+        <ellipse cx="0" cy="-45" rx="2" ry="2" fill="#222"/>
+      </g>`;
+    }).join('')}
+    
+    <!-- Center hub -->
+    <circle cx="100" cy="100" r="15" fill="url(#rim1)" stroke="#000" stroke-width="0.5"/>
+    <circle cx="100" cy="100" r="12" fill="#2a2a2a"/>
+    <circle cx="100" cy="100" r="4" fill="#666"/>
+    
+    <!-- Gloss highlight -->
+    <ellipse cx="75" cy="70" rx="35" ry="20" fill="url(#tireGloss)"/>
+  </svg>`;
+}
+
+// Small tire for cart
+function smallTireSvg() {
+  return `<svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg" width="48" height="48">
+    <circle cx="30" cy="30" r="28" fill="#1a1a1a"/>
+    <circle cx="30" cy="30" r="18" fill="#666"/>
+    <circle cx="30" cy="30" r="14" fill="#333"/>
+    ${[0,72,144,216,288].map(deg => 
+      `<rect x="29" y="14" width="2" height="10" fill="#888" transform="rotate(${deg} 30 30)"/>`
+    ).join('')}
+    <circle cx="30" cy="30" r="4" fill="#444"/>
+  </svg>`;
+}
+
+// ============================
+// EVENT BINDING (delegation)
+// ============================
+document.addEventListener('DOMContentLoaded', function() {
+  init();
+});
+
+function init() {
+  // Login button
+  document.getElementById('loginBtn').addEventListener('click', login);
+  document.getElementById('resetLink').addEventListener('click', function() {
+    showToast('パスワードリセット用のメールが送信されました', 'info');
+  });
+  
+  // Allow Enter to login
+  document.getElementById('loginPass').addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') login();
+  });
+  
+  // Navigation - using event delegation
+  document.body.addEventListener('click', function(e) {
+    const navEl = e.target.closest('[data-nav]');
+    if (navEl) {
+      e.preventDefault();
+      showPage(navEl.dataset.nav);
+    }
+  });
+  
+  // Category tabs
+  document.querySelectorAll('.cat-tab').forEach(tab => {
+    tab.addEventListener('click', function() {
+      state.currentCategory = this.dataset.cat;
+      document.querySelectorAll('.cat-tab').forEach(t => t.classList.remove('active'));
+      this.classList.add('active');
+      renderProducts();
+    });
+  });
+  
+  // Search & filter
+  document.getElementById('searchBtn').addEventListener('click', renderProducts);
+  document.getElementById('searchKeyword').addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') renderProducts();
+  });
+  ['filterBrand','filterSeason','filterRim','filterWidth'].forEach(id => {
+    document.getElementById(id).addEventListener('change', renderProducts);
+  });
+  
+  // My page tabs
+  document.querySelectorAll('.mypage-tab').forEach(tab => {
+    tab.addEventListener('click', function() {
+      state.currentMyTab = this.dataset.tab;
+      document.querySelectorAll('.mypage-tab').forEach(t => t.classList.remove('active'));
+      this.classList.add('active');
+      renderMyOrders();
+    });
+  });
+  
+  // Cart actions
+  document.getElementById('selectAll').addEventListener('change', function() {
+    state.cart.forEach(c => c.selected = this.checked);
+    renderCart();
+  });
+  
+  // Proceed buttons - these were broken before
+  document.getElementById('proceedConfirmBtn').addEventListener('click', proceedToConfirm);
+  document.getElementById('proceedFinalBtn').addEventListener('click', proceedToFinal);
+  document.getElementById('confirmOrderBtn').addEventListener('click', confirmOrder);
+  document.getElementById('modalCloseBtn').addEventListener('click', closeModal);
+}
+
+// ============================
+// LOGIN
+// ============================
+function login() {
+  const user = document.getElementById('loginUser').value;
+  const pass = document.getElementById('loginPass').value;
+  if (!user || !pass) { 
+    showToast('IDとパスワードを入力してください', 'error');
+    return; 
+  }
+  document.getElementById('loginPage').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+  renderProducts();
+}
+
+// ============================
+// NAVIGATION
+// ============================
+function showPage(page) {
+  ['search','cart','confirm','final','mypage','message'].forEach(p => {
+    const el = document.getElementById('page-'+p);
+    if (el) el.classList.add('hidden');
+  });
+  const target = document.getElementById('page-'+page);
+  if (target) target.classList.remove('hidden');
+  
+  // Update header nav active state
+  document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+  const navItem = document.querySelector(`.nav-item[data-nav="${page}"]`);
+  if (navItem) navItem.classList.add('active');
+  
+  // Page-specific actions
+  if (page === 'cart') renderCart();
+  if (page === 'confirm') renderConfirm();
+  if (page === 'final') startTimer();
+  if (page === 'mypage') renderMyOrders();
+  
+  window.scrollTo(0, 0);
+}
+
+// ============================
+// PRODUCT GRID
+// ============================
+function getFiltered() {
+  const kw = document.getElementById('searchKeyword').value.toLowerCase();
+  const brand = document.getElementById('filterBrand').value;
+  const season = document.getElementById('filterSeason').value;
+  const rim = document.getElementById('filterRim').value;
+  const width = document.getElementById('filterWidth').value;
+  
+  return PRODUCTS.filter(p => {
+    if (state.currentCategory !== 'ALL' && p.cat !== state.currentCategory) return false;
+    if (kw && !(p.name.toLowerCase().includes(kw) || p.id.toLowerCase().includes(kw) || p.size.toLowerCase().includes(kw))) return false;
+    if (brand && p.brand !== brand) return false;
+    if (season && p.season !== season) return false;
+    if (rim && p.rim !== rim) return false;
+    if (width && p.width !== width) return false;
+    return true;
+  });
+}
+
+function renderProducts() {
+  const list = getFiltered();
+  document.getElementById('resultCount').textContent = list.length;
+  const grid = document.getElementById('productGrid');
+  
+  if (list.length === 0) {
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1">
+      <h3>該当する商品がありません</h3>
+      <p>検索条件を変更してください</p>
+    </div>`;
+    return;
+  }
+  
+  grid.innerHTML = list.map(p => {
+    const stockText = {high:'101本以上',mid:'1〜100本',none:'在庫なし'}[p.stock];
+    return `
+    <div class="product-card">
+      <div class="product-image">
+        ${tireSvg({color: p.color, view: 'side', size: 170})}
+        ${p.badge ? `<span class="product-badge">${p.badge}</span>` : ''}
+      </div>
+      <div class="product-info">
+        <div class="product-brand">${p.brand}</div>
+        <div class="product-name">${p.name}</div>
+        <div class="product-size">${p.size}</div>
+        <div class="product-meta">
+          <span class="meta-tag">${p.cat}</span>
+          <span class="meta-tag">${p.season}</span>
+          <span class="meta-tag">${p.id}</span>
+        </div>
+        <div class="stock-info">
+          <span class="stock-status stock-${p.stock}">
+            <span class="stock-dot"></span> ${stockText}
+          </span>
+          ${p.stock === 'none' ? `<button class="arrival-info" data-arrival="${p.id}">G 入荷予定</button>` : ''}
+        </div>
+        <div class="product-actions">
+          <input type="number" class="qty-input" id="qty-${p.id}" value="4" min="1" max="999" ${p.stock==='none'?'disabled':''}>
+          <button class="btn-add-cart" data-add="${p.id}" ${p.stock==='none'?'disabled':''}>
+            🛒 カートに追加
+          </button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+  
+  // Bind add-to-cart and arrival buttons
+  grid.querySelectorAll('[data-add]').forEach(btn => {
+    btn.addEventListener('click', function() {
+      addToCart(this.dataset.add, this);
+    });
+  });
+  grid.querySelectorAll('[data-arrival]').forEach(btn => {
+    btn.addEventListener('click', function() {
+      const dates = ['2026-06-05','2026-06-10','2026-06-15'];
+      const qty = Math.floor(Math.random()*200)+50;
+      alert(`入荷予定日: ${dates[Math.floor(Math.random()*3)]}\n入荷予定数量: ${qty}本`);
+    });
+  });
+}
+
+// ============================
+// CART
+// ============================
+function addToCart(id, btn) {
+  const product = PRODUCTS.find(p => p.id === id);
+  if (!product) return;
+  
+  const qty = parseInt(document.getElementById('qty-'+id).value) || 1;
+  const existing = state.cart.find(c => c.id === id);
+  
+  if (existing) {
+    existing.qty += qty;
+  } else {
+    state.cart.push({...product, qty, selected: true});
+  }
+  
+  updateCartCount();
+  
+  // Visual feedback
+  if (btn) {
+    const originalHtml = btn.innerHTML;
+    btn.textContent = '✓ 追加しました';
+    btn.style.background = 'var(--success)';
+    setTimeout(() => {
+      btn.innerHTML = originalHtml;
+      btn.style.background = '';
+    }, 1200);
+  }
+  
+  showToast(`✓ ${product.name} をカートに追加しました`);
+}
+
+function updateCartCount() {
+  document.getElementById('cartCount').textContent = state.cart.length;
+}
+
+function renderCart() {
+  const items = document.getElementById('cartItems');
+  const layout = document.getElementById('cartLayout');
+  const empty = document.getElementById('cartEmpty');
+  
+  if (state.cart.length === 0) {
+    layout.classList.add('hidden');
+    empty.classList.remove('hidden');
+    return;
+  }
+  layout.classList.remove('hidden');
+  empty.classList.add('hidden');
+  
+  items.innerHTML = state.cart.map((c, i) => `
+    <div class="cart-item">
+      <div><input type="checkbox" ${c.selected?'checked':''} data-toggle="${i}"></div>
+      <div class="cart-item-img">${smallTireSvg()}</div>
+      <div class="cart-item-details">
+        <div class="name">${c.brand} ${c.name}</div>
+        <div class="size">${c.size}</div>
+      </div>
+      <div style="font-family:'Oswald',sans-serif;font-size:13px">${c.id}</div>
+      <div>¥${c.price.toLocaleString()}</div>
+      <div>
+        <input type="number" class="qty-input" value="${c.qty}" min="1" data-qty="${i}" style="width:55px">
+      </div>
+      <div>
+        <button class="btn btn-secondary btn-sm" data-remove="${i}" style="padding:4px 10px">×</button>
+      </div>
+    </div>
+  `).join('');
+  
+  // Bind cart item events
+  items.querySelectorAll('[data-toggle]').forEach(cb => {
+    cb.addEventListener('change', function() {
+      state.cart[this.dataset.toggle].selected = this.checked;
+      updateSummary();
+    });
+  });
+  items.querySelectorAll('[data-qty]').forEach(input => {
+    input.addEventListener('change', function() {
+      state.cart[this.dataset.qty].qty = parseInt(this.value) || 1;
+      updateSummary();
+    });
+  });
+  items.querySelectorAll('[data-remove]').forEach(btn => {
+    btn.addEventListener('click', function() {
+      state.cart.splice(this.dataset.remove, 1);
+      updateCartCount();
+      renderCart();
+    });
+  });
+  
+  updateSummary();
+}
+
+function updateSummary() {
+  const selected = state.cart.filter(c => c.selected);
+  const totalQty = selected.reduce((s, c) => s + c.qty, 0);
+  const totalPrice = selected.reduce((s, c) => s + c.qty * c.price, 0);
+  document.getElementById('sumSelected').textContent = selected.length + ' 点';
+  document.getElementById('sumQty').textContent = totalQty + ' 本';
+  document.getElementById('sumTotal').textContent = '¥ ' + totalPrice.toLocaleString();
+}
+
+// ============================
+// CONFIRM
+// ============================
+function proceedToConfirm() {
+  const selected = state.cart.filter(c => c.selected);
+  if (selected.length === 0) {
+    showToast('注文する商品を選択してください', 'error');
+    return;
+  }
+  showPage('confirm');
+}
+
+function renderConfirm() {
+  const selected = state.cart.filter(c => c.selected);
+  const content = document.getElementById('confirmContent');
+  
+  if (selected.length === 0) {
+    content.innerHTML = '<div class="empty-state"><p>商品が選択されていません</p></div>';
+    return;
+  }
+  
+  content.innerHTML = selected.map((c, i) => {
+    const stocks = WAREHOUSES.map((w, wi) => {
+      let max;
+      if (c.stock === 'high') max = 50 + wi * 10;
+      else max = Math.max(0, 30 - wi * 8);
+      return {name: w, stock: max, qty: wi === 0 ? c.qty : 0};
+    });
+    
+    return `
+    <div class="warehouse-section">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px">
+        <div style="width:60px;height:60px;background:var(--gray-100);border-radius:6px;display:flex;align-items:center;justify-content:center">${tireSvg({color:c.color,view:'side',size:50})}</div>
+        <div style="flex:1">
+          <div style="font-weight:700;font-size:15px">${c.brand} ${c.name}</div>
+          <div style="font-size:12px;color:var(--gray-500);font-family:'Oswald',sans-serif;letter-spacing:1px">${c.size} • ${c.id}</div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-size:12px;color:var(--gray-500)">注文数量</div>
+          <div style="font-size:20px;font-weight:700;color:var(--primary)">${c.qty} 本</div>
+        </div>
+      </div>
+      
+      <div style="font-size:12px;font-weight:500;color:var(--gray-700);margin-top:14px">① 出荷倉庫の選択 ・ ② 各倉庫の数量を指定</div>
+      <div class="warehouse-grid">
+        ${stocks.map((s, si) => `
+          <div class="warehouse-card ${si===0?'selected':''} ${s.stock===0?'no-stock':''}">
+            <div class="warehouse-name">📦 ${s.name}</div>
+            <div class="warehouse-stock">在庫: ${s.stock} 本</div>
+            <input type="number" class="warehouse-qty" value="${s.qty}" min="0" max="${s.stock}" ${s.stock===0?'disabled':''}>
+          </div>
+        `).join('')}
+      </div>
+      <button class="btn btn-secondary btn-sm" style="margin-top:10px">③ 確認 (変更を確定)</button>
+    </div>
+    `;
+  }).join('');
+}
+
+// ============================
+// FINAL
+// ============================
+function proceedToFinal() { 
+  showPage('final'); 
+}
+
+function startTimer() {
+  let mins = 29, secs = 59;
+  if (state.timerInterval) clearInterval(state.timerInterval);
+  
+  const tick = () => {
+    const timerEl = document.getElementById('timer');
+    if (!timerEl) {
+      clearInterval(state.timerInterval);
+      return;
+    }
+    timerEl.textContent = `${String(mins).padStart(2,'0')}:${String(secs).padStart(2,'0')}`;
+    
+    // Color warning when < 5 mins
+    if (mins < 5) {
+      timerEl.style.color = 'var(--danger)';
+    }
+    
+    secs--;
+    if (secs < 0) { secs = 59; mins--; }
+    if (mins < 0) { 
+      clearInterval(state.timerInterval); 
+      showToast('時間切れです。最初からやり直してください', 'error');
+      showPage('search'); 
+    }
+  };
+  tick();
+  state.timerInterval = setInterval(tick, 1000);
+  
+  // Default ship date = 3 business days
+  const d = new Date();
+  d.setDate(d.getDate() + 3);
+  document.getElementById('shipDate').value = d.toISOString().split('T')[0];
+  
+  // Render final summary
+  const selected = state.cart.filter(c => c.selected);
+  const totalQty = selected.reduce((s, c) => s + c.qty, 0);
+  const totalPrice = selected.reduce((s, c) => s + c.qty * c.price, 0);
+  
+  document.getElementById('finalSummary').innerHTML = `
+    ${selected.map(c => `
+      <div style="display:flex;justify-content:space-between;font-size:13px;padding:4px 0">
+        <span>${c.brand} ${c.name} (${c.size})</span>
+        <span><strong>${c.qty}本</strong> × ¥${c.price.toLocaleString()}</span>
+      </div>
+    `).join('')}
+    <div style="border-top:1px solid var(--gray-300);margin-top:8px;padding-top:8px;display:flex;justify-content:space-between;font-weight:700">
+      <span>合計 ${totalQty} 本</span>
+      <span style="color:var(--primary);font-size:16px">¥ ${totalPrice.toLocaleString()}</span>
+    </div>
+  `;
+}
+
+function confirmOrder() {
+  if (state.timerInterval) {
+    clearInterval(state.timerInterval);
+    state.timerInterval = null;
+  }
+  
+  const orderId = 'ORD-2026-' + String(Math.floor(Math.random()*900)+100);
+  
+  // Add to my orders
+  const selected = state.cart.filter(c => c.selected);
+  state.myOrders.unshift({
+    id: orderId,
+    date: new Date().toISOString().split('T')[0],
+    status: 'complete',
+    remarks: document.getElementById('remarks').value,
+    orderComment: document.getElementById('orderComment').value,
+    description: document.getElementById('description').value,
+    items: selected.map(c => ({name: c.name, brand: c.brand, size: c.size, qty: c.qty, price: c.price}))
+  });
+  
+  // Remove selected items from cart
+  state.cart = state.cart.filter(c => !c.selected);
+  updateCartCount();
+  
+  // Reset timer color
+  const timerEl = document.getElementById('timer');
+  if (timerEl) timerEl.style.color = '';
+  
+  // Show modal
+  document.getElementById('newOrderId').textContent = orderId;
+  document.getElementById('completeModal').classList.add('show');
+}
+
+function closeModal() {
+  document.getElementById('completeModal').classList.remove('show');
+  // Switch to "受付完了" tab
+  state.currentMyTab = 'complete';
+  document.querySelectorAll('.mypage-tab').forEach(t => t.classList.remove('active'));
+  document.querySelector('.mypage-tab[data-tab="complete"]').classList.add('active');
+  showPage('mypage');
+}
+
+// ============================
+// MY PAGE
+// ============================
+function renderMyOrders() {
+  const list = document.getElementById('myOrderList');
+  
+  let filtered;
+  if (state.currentMyTab === 'draft') {
+    filtered = state.cart.length > 0 
+      ? [{id:'(作成中)',date:'-',status:'draft',items:state.cart.map(c=>({name:c.name,brand:c.brand,size:c.size,qty:c.qty,price:c.price}))}] 
+      : [];
+  } else if (state.currentMyTab === 'return') {
+    filtered = [];
+  } else {
+    filtered = state.myOrders.filter(o => o.status === state.currentMyTab);
+  }
+  
+  if (filtered.length === 0) {
+    const msg = {
+      draft: '作成中の注文はありません',
+      return: '返品履歴はありません',
+      complete: '受付完了の注文はありません',
+      shipped: '出荷完了の注文はありません',
+      cancel: 'キャンセル履歴はありません'
+    }[state.currentMyTab] || '該当する注文はありません';
+    
+    list.innerHTML = `<div class="empty-state"><h3>${msg}</h3></div>`;
+    return;
+  }
+  
+  const statusMap = {
+    draft: {label:'作成中', cls:'status-draft'},
+    complete: {label:'受付完了', cls:'status-complete'},
+    shipped: {label:'出荷完了', cls:'status-shipped'},
+    cancel: {label:'キャンセル', cls:'status-cancel'},
+  };
+  
+  list.innerHTML = filtered.map((o, idx) => `
+    <div class="order-list-item" data-order-idx="${idx}">
+      <div>
+        <div class="order-num">${o.id}</div>
+        <div class="order-date">${o.date}</div>
+      </div>
+      <div>
+        ${o.items.map(it => `
+          <div class="order-product-name">${it.brand || ''} ${it.name}</div>
+          <div class="order-product-meta">${it.size} × ${it.qty} 本 ${it.price ? '・¥'+(it.price*it.qty).toLocaleString() : ''}</div>
+        `).join('')}
+      </div>
+      <div style="text-align:right">
+        <span class="status-pill ${statusMap[o.status].cls}">${statusMap[o.status].label}</span>
+        ${o.status === 'draft' ? `
+          <div style="margin-top:8px;display:flex;gap:6px;justify-content:flex-end">
+            <button class="btn btn-sm btn-secondary" data-draft-continue="1">続ける</button>
+            <button class="btn btn-sm btn-secondary" data-draft-cancel="1">取消</button>
+          </div>
+        ` : ''}
+      </div>
+    </div>
+  `).join('');
+  
+  // Bind order detail clicks
+  list.querySelectorAll('.order-list-item').forEach((el, idx) => {
+    el.addEventListener('click', function(e) {
+      if (e.target.closest('button')) return;
+      const order = filtered[idx];
+      const detail = `注文番号: ${order.id}
+日付: ${order.date}
+ステータス: ${statusMap[order.status].label}
+
+【商品】
+${order.items.map(it => `・${it.brand || ''} ${it.name} (${it.size}) × ${it.qty}本`).join('\n')}
+
+【備考】 ${order.remarks || '-'}
+【注文コメント】 ${order.orderComment || '-'}
+【摘要欄】 ${order.description || '-'}`;
+      alert(detail);
+    });
+  });
+  
+  list.querySelectorAll('[data-draft-continue]').forEach(btn => {
+    btn.addEventListener('click', function(e) {
+      e.stopPropagation();
+      showPage('cart');
+    });
+  });
+  list.querySelectorAll('[data-draft-cancel]').forEach(btn => {
+    btn.addEventListener('click', function(e) {
+      e.stopPropagation();
+      if (confirm('作成中の注文をキャンセルしますか?')) {
+        state.cart = [];
+        updateCartCount();
+        renderMyOrders();
+        showToast('作成中の注文をキャンセルしました');
+      }
+    });
+  });
+}
+
+// ============================
+// TOAST
+// ============================
+function showToast(msg, type) {
+  const toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.style.background = type === 'error' ? 'var(--danger)' : 
+                           type === 'info' ? 'var(--info)' : 'var(--success)';
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 2500);
+}
+
+</script>
+
+</body>
+</html>
