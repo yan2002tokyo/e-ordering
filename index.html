@@ -611,7 +611,7 @@
     background: var(--gray-100);
     padding: 12px 16px;
     display: grid;
-    grid-template-columns: 30px 60px 1fr 100px 80px 80px 40px;
+    grid-template-columns: 30px 60px 1fr 100px 80px 40px;
     gap: 12px;
     font-size: 11px;
     font-weight: 700;
@@ -624,7 +624,7 @@
   .cart-item {
     padding: 16px;
     display: grid;
-    grid-template-columns: 30px 60px 1fr 100px 80px 80px 40px;
+    grid-template-columns: 30px 60px 1fr 100px 80px 40px;
     gap: 12px;
     align-items: center;
     border-bottom: 1px solid var(--gray-100);
@@ -1109,7 +1109,6 @@
             <div></div>
             <div>商品</div>
             <div>商品コード</div>
-            <div>単価</div>
             <div>数量</div>
             <div></div>
           </div>
@@ -1126,10 +1125,6 @@
         <div class="summary-row">
           <span>合計本数</span>
           <span id="sumQty">0 本</span>
-        </div>
-        <div class="summary-row total">
-          <span>合計金額</span>
-          <span id="sumTotal">¥ 0</span>
         </div>
         <button class="btn btn-primary" style="margin-top:16px" id="proceedConfirmBtn">
           注文にすすむ →
@@ -1308,18 +1303,18 @@
 // DATA
 // ============================
 const PRODUCTS = [
-  {id:'BS001',brand:'BRIDGESTONE',name:'POTENZA Sport',cat:'PCLT',size:'225/45R17',width:'225',rim:'17',season:'サマー',stock:'high',price:18500,badge:'NEW',color:'#1a1a1a'},
-  {id:'BS002',brand:'BRIDGESTONE',name:'BLIZZAK VRX3',cat:'PCLT',size:'205/55R16',width:'205',rim:'16',season:'ウィンター',stock:'mid',price:16800,color:'#222'},
-  {id:'BS003',brand:'BRIDGESTONE',name:'ECOPIA EP150',cat:'PCLT',size:'195/65R15',width:'195',rim:'15',season:'サマー',stock:'high',price:12800,color:'#1a1a1a'},
-  {id:'YH001',brand:'YOKOHAMA',name:'ADVAN Sport V107',cat:'PCLT',size:'235/40R18',width:'235',rim:'18',season:'サマー',stock:'mid',price:22500,badge:'人気',color:'#0d0d0d'},
-  {id:'YH002',brand:'YOKOHAMA',name:'iceGUARD 7',cat:'PCLT',size:'215/45R17',width:'215',rim:'17',season:'ウィンター',stock:'high',price:17800,color:'#222'},
-  {id:'YH003',brand:'YOKOHAMA',name:'BluEarth-GT AE51',cat:'PCLT',size:'225/50R18',width:'225',rim:'18',season:'オールシーズン',stock:'mid',price:19500,color:'#1a1a1a'},
-  {id:'DL001',brand:'DUNLOP',name:'SP SPORT MAXX 060+',cat:'PCLT',size:'245/40R19',width:'245',rim:'19',season:'サマー',stock:'none',price:24800,color:'#0d0d0d'},
-  {id:'DL002',brand:'DUNLOP',name:'WINTER MAXX 03',cat:'PCLT',size:'205/60R16',width:'205',rim:'16',season:'ウィンター',stock:'high',price:15600,color:'#222'},
-  {id:'TY001',brand:'TOYO',name:'PROXES Sport 2',cat:'PCLT',size:'235/45R18',width:'235',rim:'18',season:'サマー',stock:'high',price:21800,badge:'おすすめ',color:'#1a1a1a'},
-  {id:'TY002',brand:'TOYO',name:'OBSERVE GIZ2',cat:'PCLT',size:'215/55R17',width:'215',rim:'17',season:'ウィンター',stock:'mid',price:18500,color:'#222'},
-  {id:'TB001',brand:'BRIDGESTONE',name:'V-STEEL MIX M716',cat:'TB',size:'11R22.5',width:'',rim:'22.5',season:'オールシーズン',stock:'mid',price:48500,color:'#0d0d0d'},
-  {id:'TB002',brand:'YOKOHAMA',name:'905W',cat:'TB',size:'295/80R22.5',width:'295',rim:'22.5',season:'オールシーズン',stock:'high',price:52800,color:'#1a1a1a'},
+  {id:'BS001',brand:'BRIDGESTONE',name:'POTENZA Sport',cat:'PCLT',size:'225/45R17',width:'225',rim:'17',season:'サマー',stock:'high',badge:'NEW',color:'#1a1a1a'},
+  {id:'BS002',brand:'BRIDGESTONE',name:'BLIZZAK VRX3',cat:'PCLT',size:'205/55R16',width:'205',rim:'16',season:'ウィンター',stock:'mid',color:'#222'},
+  {id:'BS003',brand:'BRIDGESTONE',name:'ECOPIA EP150',cat:'PCLT',size:'195/65R15',width:'195',rim:'15',season:'サマー',stock:'high',color:'#1a1a1a'},
+  {id:'YH001',brand:'YOKOHAMA',name:'ADVAN Sport V107',cat:'PCLT',size:'235/40R18',width:'235',rim:'18',season:'サマー',stock:'mid',badge:'人気',color:'#0d0d0d'},
+  {id:'YH002',brand:'YOKOHAMA',name:'iceGUARD 7',cat:'PCLT',size:'215/45R17',width:'215',rim:'17',season:'ウィンター',stock:'high',color:'#222'},
+  {id:'YH003',brand:'YOKOHAMA',name:'BluEarth-GT AE51',cat:'PCLT',size:'225/50R18',width:'225',rim:'18',season:'オールシーズン',stock:'mid',color:'#1a1a1a'},
+  {id:'DL001',brand:'DUNLOP',name:'SP SPORT MAXX 060+',cat:'PCLT',size:'245/40R19',width:'245',rim:'19',season:'サマー',stock:'none',color:'#0d0d0d'},
+  {id:'DL002',brand:'DUNLOP',name:'WINTER MAXX 03',cat:'PCLT',size:'205/60R16',width:'205',rim:'16',season:'ウィンター',stock:'high',color:'#222'},
+  {id:'TY001',brand:'TOYO',name:'PROXES Sport 2',cat:'PCLT',size:'235/45R18',width:'235',rim:'18',season:'サマー',stock:'high',badge:'おすすめ',color:'#1a1a1a'},
+  {id:'TY002',brand:'TOYO',name:'OBSERVE GIZ2',cat:'PCLT',size:'215/55R17',width:'215',rim:'17',season:'ウィンター',stock:'mid',color:'#222'},
+  {id:'TB001',brand:'BRIDGESTONE',name:'V-STEEL MIX M716',cat:'TB',size:'11R22.5',width:'',rim:'22.5',season:'オールシーズン',stock:'mid',color:'#0d0d0d'},
+  {id:'TB002',brand:'YOKOHAMA',name:'905W',cat:'TB',size:'295/80R22.5',width:'295',rim:'22.5',season:'オールシーズン',stock:'high',color:'#1a1a1a'},
 ];
 
 const WAREHOUSES = ['東京本社', '大阪倉庫', '名古屋倉庫', '福岡倉庫', '仙台倉庫', '札幌倉庫'];
@@ -1329,9 +1324,9 @@ let state = {
   currentMyTab: 'draft',
   cart: [],
   myOrders: [
-    {id:'ORD-2026-008',date:'2026-05-25',status:'shipped',items:[{name:'POTENZA Sport',brand:'BRIDGESTONE',size:'225/45R17',qty:4,price:18500}]},
-    {id:'ORD-2026-007',date:'2026-05-23',status:'complete',items:[{name:'BLIZZAK VRX3',brand:'BRIDGESTONE',size:'205/55R16',qty:4,price:16800}]},
-    {id:'ORD-2026-006',date:'2026-05-20',status:'cancel',items:[{name:'ECOPIA EP150',brand:'BRIDGESTONE',size:'195/65R15',qty:2,price:12800}]},
+    {id:'ORD-2026-008',date:'2026-05-25',status:'shipped',items:[{name:'POTENZA Sport',brand:'BRIDGESTONE',size:'225/45R17',qty:4}]},
+    {id:'ORD-2026-007',date:'2026-05-23',status:'complete',items:[{name:'BLIZZAK VRX3',brand:'BRIDGESTONE',size:'205/55R16',qty:4}]},
+    {id:'ORD-2026-006',date:'2026-05-20',status:'cancel',items:[{name:'ECOPIA EP150',brand:'BRIDGESTONE',size:'195/65R15',qty:2}]},
   ],
   timerInterval: null
 };
@@ -1713,7 +1708,6 @@ function renderCart() {
         <div class="size">${c.size}</div>
       </div>
       <div style="font-family:'Oswald',sans-serif;font-size:13px">${c.id}</div>
-      <div>¥${c.price.toLocaleString()}</div>
       <div>
         <input type="number" class="qty-input" value="${c.qty}" min="1" data-qty="${i}" style="width:55px">
       </div>
@@ -1750,10 +1744,8 @@ function renderCart() {
 function updateSummary() {
   const selected = state.cart.filter(c => c.selected);
   const totalQty = selected.reduce((s, c) => s + c.qty, 0);
-  const totalPrice = selected.reduce((s, c) => s + c.qty * c.price, 0);
   document.getElementById('sumSelected').textContent = selected.length + ' 点';
   document.getElementById('sumQty').textContent = totalQty + ' 本';
-  document.getElementById('sumTotal').textContent = '¥ ' + totalPrice.toLocaleString();
 }
 
 // ============================
@@ -1858,18 +1850,16 @@ function startTimer() {
   // Render final summary
   const selected = state.cart.filter(c => c.selected);
   const totalQty = selected.reduce((s, c) => s + c.qty, 0);
-  const totalPrice = selected.reduce((s, c) => s + c.qty * c.price, 0);
   
   document.getElementById('finalSummary').innerHTML = `
     ${selected.map(c => `
       <div style="display:flex;justify-content:space-between;font-size:13px;padding:4px 0">
         <span>${c.brand} ${c.name} (${c.size})</span>
-        <span><strong>${c.qty}本</strong> × ¥${c.price.toLocaleString()}</span>
+        <span><strong>${c.qty}本</strong></span>
       </div>
     `).join('')}
     <div style="border-top:1px solid var(--gray-300);margin-top:8px;padding-top:8px;display:flex;justify-content:space-between;font-weight:700">
       <span>合計 ${totalQty} 本</span>
-      <span style="color:var(--primary);font-size:16px">¥ ${totalPrice.toLocaleString()}</span>
     </div>
   `;
 }
@@ -1891,7 +1881,7 @@ function confirmOrder() {
     remarks: document.getElementById('remarks').value,
     orderComment: document.getElementById('orderComment').value,
     description: document.getElementById('description').value,
-    items: selected.map(c => ({name: c.name, brand: c.brand, size: c.size, qty: c.qty, price: c.price}))
+    items: selected.map(c => ({name: c.name, brand: c.brand, size: c.size, qty: c.qty}))
   });
   
   // Remove selected items from cart
@@ -1925,7 +1915,7 @@ function renderMyOrders() {
   let filtered;
   if (state.currentMyTab === 'draft') {
     filtered = state.cart.length > 0 
-      ? [{id:'(作成中)',date:'-',status:'draft',items:state.cart.map(c=>({name:c.name,brand:c.brand,size:c.size,qty:c.qty,price:c.price}))}] 
+      ? [{id:'(作成中)',date:'-',status:'draft',items:state.cart.map(c=>({name:c.name,brand:c.brand,size:c.size,qty:c.qty}))}] 
       : [];
   } else if (state.currentMyTab === 'return') {
     filtered = [];
@@ -1962,7 +1952,7 @@ function renderMyOrders() {
       <div>
         ${o.items.map(it => `
           <div class="order-product-name">${it.brand || ''} ${it.name}</div>
-          <div class="order-product-meta">${it.size} × ${it.qty} 本 ${it.price ? '・¥'+(it.price*it.qty).toLocaleString() : ''}</div>
+          <div class="order-product-meta">${it.size} × ${it.qty} 本</div>
         `).join('')}
       </div>
       <div style="text-align:right">
